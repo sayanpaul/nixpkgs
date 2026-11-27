@@ -101,6 +101,29 @@
     };
   };
 
+  # Rebuild the Dock on every switch, skipping apps that aren't installed.
+  # (Can't filter at eval time: pure flake eval can't see /Applications.)
+  system.activationScripts.postActivation.text =
+    let
+      dockApps = [
+        "/Applications/Ghostty.app"
+        "/Applications/Firefox.app"
+        "/System/Applications/Messages.app"
+      ];
+    in
+    ''
+      dock() { sudo -u ${config.system.primaryUser} ${pkgs.dockutil}/bin/dockutil "$@"; }
+      dock --remove all --no-restart >/dev/null
+      for app in ${lib.escapeShellArgs dockApps}; do
+        if [ -e "$app" ]; then
+          dock --add "$app" --no-restart >/dev/null
+        else
+          echo "dock: skipping missing $app" >&2
+        fi
+      done
+      killall Dock 2>/dev/null || true
+    '';
+
   system.keyboard = {
     enableKeyMapping = true;
     remapCapsLockToEscape = true;
