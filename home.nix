@@ -2,10 +2,12 @@
   config,
   pkgs,
   lib,
-  nixpkgs-unstable,
+  pkgs-unstable,
   ...
 }:
 {
+  imports = [ ./vcs.nix ];
+
   home.stateVersion = "24.11";
 
   home.packages =
@@ -30,7 +32,7 @@
       gnused
       jdk
       jq
-      nixfmt-rfc-style
+      nixfmt
       nodejs
       parallel
       pandoc
@@ -49,71 +51,15 @@
       zig
       zoxide
     ]
-    ++ (with nixpkgs-unstable; [
-      deno
-      jujutsu
-      neovim
-      uv
-    ]);
+    # Explicit attribute access: `with pkgs-unstable; [ ... ]` would silently
+    # fall back to stable `pkgs` for any name it can't resolve.
+    ++ [
+      pkgs-unstable.deno
+      pkgs-unstable.neovim
+      pkgs-unstable.uv
+    ];
 
   xdg.enable = true;
-
-  xdg.configFile."git/globalignore" = {
-    enable = true;
-    text = ''
-      .DS_Store
-      .dir-locals.el
-      *venv/
-      *.vscode/
-      spaul_adhoc/
-      .envrc
-    '';
-  };
-
-  programs.git = {
-    enable = true;
-    signing = {
-      format = "ssh";
-      key = "~/.ssh/id_ed25519.pub";
-      signByDefault = true;
-    };
-
-    settings = {
-      user = {
-        name = "Sayan Paul";
-        email = "sayan.paul.us@gmail.com";
-      };
-      init.defaultBranch = "main";
-      branch.autosetuprebase = "always";
-      color.ui = "auto";
-      core = {
-        excludesfile = "${config.xdg.configHome}/git/globalignore";
-        commentChar = ";";
-        untrackedcache = "true";
-        fsmonitor = "true";
-      };
-      pull.ff = "only";
-      merge = {
-        conflictstyle = "diff3";
-        stat = "true";
-      };
-      rebase.updateRefs = "true";
-      rerere.enabled = "true";
-      diff.colorMoved = "dimmed-zebra";
-      maintenance = {
-        auto = false;
-        strategy = "incremental";
-        # Update with new repos to track.
-        repo = [ "${config.xdg.configHome}/nixpkgs" ];
-      };
-      fetch.writeCommitGraph = true;
-      alias = {
-        dl = "-c diff.external=difft log -p --ext-diff";
-        ds = "-c diff.external=difft show --ext-diff";
-        dft = "-c diff.external=difft diff";
-      };
-    };
-  };
 
   programs.fish = {
     enable = true;
@@ -167,28 +113,6 @@
 
       fish_add_path --path ~/.local/bin
     '';
-  };
-
-  programs.jujutsu = {
-    enable = true;
-    settings = {
-      user = {
-        name = "Sayan Paul";
-        email = "sayan.paul.us@gmail.com";
-      };
-      ui.diff-formatter = [
-        "${pkgs.difftastic}/bin/difft"
-        "--color=always"
-        "$left"
-        "$right"
-      ];
-      signing = {
-        behavior = "own";
-        sign-all = true;
-        backend = "ssh";
-        key = "~/.ssh/id_ed25519.pub";
-      };
-    };
   };
 
   home.file.".config/ghostty" = {

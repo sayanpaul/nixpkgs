@@ -2,13 +2,13 @@
   description = "Sayan's personal system configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-25.11-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
+    darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
     darwin.inputs.nixpkgs.follows = "nixpkgs";
 
-    home-manager.url = "github:nix-community/home-manager/release-25.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -22,17 +22,17 @@
       ...
     }:
     {
-      formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-rfc-style;
+      formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt;
 
       darwinConfigurations = {
-        "Sayans-MacBook-Air" = darwin.lib.darwinSystem {
+        "Sayans-MacBook-Pro" = darwin.lib.darwinSystem {
           system = "aarch64-darwin";
           modules = [
             ./configuration.nix
             home-manager.darwinModules.home-manager
             {
               home-manager.extraSpecialArgs = {
-                inherit nixpkgs-unstable;
+                pkgs-unstable = nixpkgs-unstable.legacyPackages.aarch64-darwin;
               };
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
