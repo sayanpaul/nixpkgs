@@ -21,6 +21,7 @@
       direnv
       dust
       duckdb
+      elan
       envchain
       eza # Alternative `ls`
       fd # Alternative `find`
@@ -150,7 +151,7 @@
       };
 
       character = {
-        success_symbol = "[❯](purple)";
+        success_symbol = "[❯](green)";
         error_symbol = "[❯](red)";
         vimcmd_symbol = "[❮](green)";
       };
