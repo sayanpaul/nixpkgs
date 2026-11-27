@@ -106,8 +106,8 @@
   system.activationScripts.postActivation.text =
     let
       dockApps = [
-        "/Applications/Ghostty.app"
         "/Applications/Firefox.app"
+        "/Applications/Ghostty.app"
         "/System/Applications/Messages.app"
       ];
     in
