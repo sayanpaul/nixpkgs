@@ -101,6 +101,21 @@
     };
   };
 
+  # Stop fseventsd from emitting live FSEvents for the Nix volume. Otherwise
+  # Finder re-scans all of /nix/store on every store change once it has
+  # followed any symlink into it (e.g. a `result` link). Undocumented marker;
+  # `no_log` takes precedence over it, so make sure that's absent. Needs a
+  # reboot (or remount) to take effect.
+  # https://sandydoo.me/writing/2026-12-finder-on-macos-is-slowing-down-your-nix-builds/
+  system.activationScripts.extraActivation.text = ''
+    mkdir -p /nix/.fseventsd
+    rm -f /nix/.fseventsd/no_log
+    if [ ! -e /nix/.fseventsd/ignore ]; then
+      touch /nix/.fseventsd/ignore
+      echo "fseventsd: created /nix/.fseventsd/ignore; reboot to take effect" >&2
+    fi
+  '';
+
   # Rebuild the Dock on every switch, skipping apps that aren't installed.
   # (Can't filter at eval time: pure flake eval can't see /Applications.)
   system.activationScripts.postActivation.text =
